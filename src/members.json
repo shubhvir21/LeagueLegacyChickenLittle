@@ -1,0 +1,6 @@
+{
+  "names": {},
+  "merge": {},
+  "managerNames": {},
+  "_help": "names: { memberId: display name }. merge: { old owner id: current owner id }. managerNames: { manager id: name }."
+}
