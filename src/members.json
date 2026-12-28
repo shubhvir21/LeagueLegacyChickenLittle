@@ -1,6 +1,16 @@
 {
   "names": {},
-  "merge": {},
-  "managerNames": {},
-  "_help": "names: { memberId: display name }. merge: { old owner id: current owner id }. managerNames: { manager id: name }."
+  "merge": {
+    "{FF95C8EC-8E6D-4CFE-A9F7-6738E87B8CF6}": "{CC427B15-EB88-4DFC-93B5-DD03031C5A4D}",
+    "{A24F19C0-4670-4DB4-8F19-C04670CDB478}": "{C51C902A-1C87-4F83-9D39-DFE8D296D465}",
+    "{02FE95D4-8B9B-4CF7-B770-177FE716F3D4}": "{F479DEFE-F171-4912-89EF-2DA202BE8D91}",
+    "{4AFA2183-E330-4081-80B4-D0C9CF1EB882}": "{CC508AEE-E6C6-411B-871C-631F28049E25}"
+  },
+  "managerNames": {
+    "{FF95C8EC-8E6D-4CFE-A9F7-6738E87B8CF6}": "Lane White",
+    "{A24F19C0-4670-4DB4-8F19-C04670CDB478}": "Andrew Donohue",
+    "{02FE95D4-8B9B-4CF7-B770-177FE716F3D4}": "Finnegan Driscoll",
+    "{4AFA2183-E330-4081-80B4-D0C9CF1EB882}": "Shaan Jasti"
+  },
+  "_help": "names: { memberId: display name }. merge: { old owner id: current owner id } combines franchise takeovers into one all-time record. managerNames: { manager id: name } names a past manager in tenure history."
 }
