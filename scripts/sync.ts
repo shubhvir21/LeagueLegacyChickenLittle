@@ -1,7 +1,7 @@
-// Builds the committed snapshot. 2026 is public. 2023-2025 come from exported ESPN files when those
-// files are present; otherwise a refresh keeps the past seasons already saved in league.json.
+// Builds the committed snapshot. 2026 is public. 2023-2025 need ESPN_S2 and ESPN_SWID.
+// Without that login, past seasons stay as saved in league.json, or come from the local export files.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { absorbPlayers, convertSeason, fetchAll, fetchBox, fetchPlayerList, fetchPublicLeague, fetchTransactions, PUBLIC_SEASON, type EspnLeague, type EspnTxn } from '../src/lib/espn.ts'
+import { absorbPlayers, convertSeason, fetchAll, fetchBox, fetchPlayerList, fetchPublicLeague, fetchSeason, fetchTransactions, hasEspnLogin, PUBLIC_SEASON, SEASONS, type EspnLeague, type EspnTxn } from '../src/lib/espn.ts'
 import type { PlayerMap, RawData } from '../src/lib/sleeper.ts'
 
 const FILE = 'public/data/league.json'
@@ -12,10 +12,32 @@ const PAST: Record<number, string> = {
   2025: `${UPLOADS}/1697893362 (14.json`,
 }
 
+const NOTE_PUBLIC = 'Seasons 2023-2025 come from exported ESPN files and cannot be refreshed without an ESPN login. Resync updates 2026 only. Weekly player lineups and transactions are available for 2026. The 2023-2025 exports include scores, standings, rosters, and drafts, but not weekly box scores or transaction logs.'
+const NOTE_LOGIN = 'Seasons 2023-2026 were refreshed from ESPN with a league login. Weekly player lineups and transactions are included for every season. The public site does not store that login.'
+
 function writeSnapshot(raw: RawData) {
   mkdirSync('public/data', { recursive: true })
   writeFileSync(FILE, JSON.stringify(raw))
   console.log(`Wrote ${FILE} (${raw.seasons.length} seasons, ${Object.keys(raw.players).length} players)`)
+}
+
+if (hasEspnLogin()) {
+  const players: PlayerMap = {}
+  const seasons = []
+  for (const year of SEASONS) {
+    const season = await fetchSeason(year, players)
+    seasons.push(season)
+    console.log(`Fetched ${year}: ${season.league.total_rosters} teams, last scored week ${season.lastScored}, transactions ${season.transactions.length}`)
+  }
+  const current = seasons.at(-1)!
+  writeSnapshot({
+    syncedAt: new Date().toISOString(),
+    nflState: { season: String(PUBLIC_SEASON), week: current.lastScored || 1, season_type: current.league.status === 'complete' ? 'off' : 'regular' },
+    seasons,
+    players,
+    dataNote: NOTE_LOGIN,
+  })
+  process.exit(0)
 }
 
 const haveUploads = Object.values(PAST).every((path) => existsSync(path))
@@ -64,5 +86,5 @@ writeSnapshot({
   nflState: { season: String(PUBLIC_SEASON), week: current.lastScored || 1, season_type: current.league.status === 'complete' ? 'off' : 'regular' },
   seasons,
   players,
-  dataNote: 'Seasons 2023-2025 come from exported ESPN files and cannot be refreshed without an ESPN login. Resync updates 2026 only. Weekly player lineups and transactions are available for 2026. The 2023-2025 exports include scores, standings, rosters, and drafts, but not weekly box scores or transaction logs.',
+  dataNote: NOTE_PUBLIC,
 })

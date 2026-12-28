@@ -116,8 +116,22 @@ export interface PlayerRow {
   proTeamId?: number
 }
 
+/** Sync-only ESPN login. The browser bundle never receives these values. */
+function loginHeaders(): Record<string, string> {
+  const env = typeof process !== 'undefined' ? process.env : undefined
+  const s2 = env?.ESPN_S2?.trim()
+  const swid = env?.ESPN_SWID?.trim()
+  if (!s2 || !swid) return {}
+  return { Cookie: `espn_s2=${s2}; SWID=${swid}` }
+}
+
+export function hasEspnLogin() {
+  return Boolean(loginHeaders().Cookie)
+}
+
 async function getJson<T>(url: string, headers?: Record<string, string>): Promise<T> {
-  const res = await fetch(url, headers ? { headers } : undefined)
+  const merged = { ...loginHeaders(), ...headers }
+  const res = await fetch(url, Object.keys(merged).length ? { headers: merged } : undefined)
   if (!res.ok) throw new Error(`ESPN ${res.status} for ${url}`)
   return res.json() as Promise<T>
 }
@@ -445,23 +459,32 @@ async function fillMissingNames(season: number, players: PlayerMap, ids: string[
   }
 }
 
-/** Pull the public 2026 season, with weekly box scores and transactions. */
-export async function fetchPublicSeason(players: PlayerMap): Promise<RawSeason> {
-  const league = await fetchPublicLeague(PUBLIC_SEASON)
-  const last = Math.max(league.status?.currentMatchupPeriod ?? 1, league.status?.latestScoringPeriod ?? 1)
+/** Pull one season, with weekly box scores and transactions. Past seasons need an ESPN login. */
+export async function fetchSeason(season: number, players: PlayerMap): Promise<RawSeason> {
+  const league = await fetchPublicLeague(season)
+  const last = Math.max(league.status?.finalScoringPeriod ?? 0, league.status?.latestScoringPeriod ?? 0, league.status?.currentMatchupPeriod ?? 1, 1)
   const boxes: Record<number, EspnLeague> = {}
   const txns: EspnTxn[] = []
   for (let week = 1; week <= last; week++) {
-    boxes[week] = await fetchBox(PUBLIC_SEASON, week)
-    txns.push(...await fetchTransactions(PUBLIC_SEASON, week))
+    boxes[week] = await fetchBox(season, week)
+    const sample = boxes[week].schedule?.find((m) => m.matchupPeriodId === week)
+    const roster = sample?.home?.rosterForCurrentScoringPeriod ?? sample?.home?.rosterForMatchupPeriod
+    const scored = (sample?.home?.totalPoints ?? 0) > 0 || (sample?.away?.totalPoints ?? 0) > 0
+    if (scored && !roster?.entries?.length) throw new Error(`${season} week ${week} box score came back without lineups`)
+    txns.push(...await fetchTransactions(season, week))
   }
-  try { absorbPlayers(players, await fetchPlayerList(PUBLIC_SEASON)) } catch { /* names can come from box scores */ }
-  const season = convertSeason(league, boxes, txns, players)
+  try { absorbPlayers(players, await fetchPlayerList(season)) } catch { /* names can come from box scores */ }
+  const converted = convertSeason(league, boxes, txns, players)
   const ids = new Set<string>()
-  for (const p of season.draft?.picks ?? []) ids.add(p.player_id)
-  for (const t of season.transactions) for (const id of [...Object.keys(t.adds ?? {}), ...Object.keys(t.drops ?? {})]) ids.add(id)
-  await fillMissingNames(PUBLIC_SEASON, players, [...ids])
-  return season
+  for (const p of converted.draft?.picks ?? []) ids.add(p.player_id)
+  for (const t of converted.transactions) for (const id of [...Object.keys(t.adds ?? {}), ...Object.keys(t.drops ?? {})]) ids.add(id)
+  await fillMissingNames(season, players, [...ids])
+  return converted
+}
+
+/** Pull the public 2026 season, with weekly box scores and transactions. */
+export async function fetchPublicSeason(players: PlayerMap): Promise<RawSeason> {
+  return fetchSeason(PUBLIC_SEASON, players)
 }
 
 /**
