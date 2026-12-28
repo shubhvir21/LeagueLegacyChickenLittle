@@ -505,6 +505,6 @@ export async function fetchAll(prev?: RawData): Promise<RawData> {
     players,
     model: prev?.model,
     frozen: prev?.frozen,
-    dataNote: 'Seasons 2023-2025 come from exported ESPN files and cannot be refreshed without an ESPN login. Resync updates 2026 only. Weekly player lineups and transactions are available for 2026. The 2023-2025 exports include scores, standings, rosters, and drafts, but not weekly box scores or transaction logs.',
+    dataNote: prev?.dataNote ?? 'Resync updates 2026 from ESPN. Past seasons stay as saved in the league snapshot.',
   }
 }

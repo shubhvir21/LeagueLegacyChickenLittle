@@ -10,8 +10,8 @@ npm run sync   # rebuild public/data/league.json
 
 - Seasons on record: 2023, 2024, 2025, and 2026.
 - 2026 is public. Resync refreshes 2026 from ESPN, including weekly box scores and transactions.
-- 2023-2025 were loaded from exported ESPN files. Those exports include scores, standings, rosters, and drafts, but not weekly player box scores or transaction logs.
-- To refresh 2023-2025, add the GitHub Actions secrets `ESPN_S2` and `ESPN_SWID` from a logged-in ESPN league session, then run **Actions → Sync & Deploy**. Do not commit those values.
+- 2023-2025 include scores, standings, rosters, drafts, weekly box scores, and transactions after a logged-in sync.
+- To refresh 2023-2025, keep the GitHub Actions secrets `ESPN_S2` and `ESPN_SWID` current, then run **Actions → Sync & Deploy**. Do not commit those values.
 - The published site is https://shubhvir21.github.io/LeagueLegacyChickenLittle/
 - The Resync button in the browser still refreshes 2026 only. The ESPN login stays in GitHub secrets, not in the public site.
 

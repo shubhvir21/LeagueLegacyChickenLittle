@@ -9,7 +9,7 @@ import { signed } from './History'
 
 // Draft grades use every pick. This league redrafts each season.
 const T = {
-  value: 'Value over replacement for the season: the player’s points minus a replacement-level player at his position. Past seasons only have weekly player points when box scores are available.',
+  value: 'Value over replacement for the season: the player’s points minus a replacement-level player at his position.',
   expected: 'What an average pick in that round returns, across every finished season with player points.',
   surplus: 'Value minus what the round normally returns. Positive = the pick beat its slot.',
   hit: 'Share of fresh picks that beat their round’s average.',
@@ -142,7 +142,7 @@ export default function Draft() {
       <div className="page-head">
         <div>
           <h1>Draft History</h1>
-          <p className="muted">Every draft, graded on the players each team selected. Weekly player points are available for 2026; 2023-2025 draft boards list the picks, and pick values stay blank until weekly box scores can be read.</p>
+          <p className="muted">Every draft, graded on the players each team selected. Green beat its round, red fell short.</p>
         </div>
       </div>
 
